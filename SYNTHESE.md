@@ -76,8 +76,9 @@ Pour la tâche 3, ce modèle sert de point de comparaison : un LLM « fidèle au
 | Gemini 2.5 Flash | Google Gemini (propriétaire) | grand, non publié | API Google | Gemini est l'un des deux modèles évalués dans l'article de Kourani et al. ; version actuelle et accessible gratuitement. |
 | GPT-OSS 120B | OpenAI GPT-OSS (poids ouverts) | 117 B (MoE) | Groq | Grand modèle à poids ouverts de la famille GPT, l'autre famille de l'article ; il pourrait être hébergé à l'hôpital, ce qui compte pour des données de santé. |
 | GPT-OSS 20B | OpenAI GPT-OSS (poids ouverts) | 21 B (MoE) | Groq | Même famille et même entraînement que le précédent, six fois plus petit : l'écart entre les deux isole l'effet de la taille. |
+| Qwen 3.8 27B | Alibaba Qwen (poids ouverts) | 27 B (dense) | Groq | Ajouté parce que Gemini n'a pas été accessible (voir Résultats). Autre famille, de taille proche de GPT-OSS 20B : la comparaison entre les deux isole l'effet de la famille à taille égale. |
 
-Ce trio croise deux familles (Gemini contre GPT-OSS) et deux tailles dans une même famille. Les deux modèles GPT-OSS peuvent tourner sur un serveur local, ce qui est l'hypothèse réaliste pour un hôpital. D'autres LLM sont disponibles dans l'interface sans modifier le code : Mistral Small, GPT-4o mini, des modèles locaux via Ollama (Llama 3.2 3B, Qwen 2.5 7B) ou n'importe quelle API compatible OpenAI.
+Ce choix croise trois familles (Gemini, GPT-OSS, Qwen) et deux tailles dans une même famille. Les trois modèles à poids ouverts peuvent tourner sur un serveur local, ce qui est l'hypothèse réaliste pour un hôpital. D'autres LLM sont disponibles dans l'interface sans modifier le code : Mistral Small, GPT-4o mini, des modèles locaux via Ollama (Llama 3.2 3B, Qwen 2.5 7B) ou n'importe quelle API compatible OpenAI.
 
 ### Démarche
 
@@ -99,11 +100,20 @@ Le tableau ci-dessous est généré par `python scripts/tache3_benchmark_llm.py`
 | LLM | Exécutions | Valides au 1er coup | Erreurs / exéc. | Fitness | Précision | F1 (échec = 0) | Nœuds |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Référence (Inductive Miner) | – | – | 0 | 1,000 | 0,943 | 0,971 | 28 |
-| Gemini 2.5 Flash | | | | | | | |
-| GPT-OSS 120B | | | | | | | |
-| GPT-OSS 20B | | | | | | | |
+| Gemini 2.5 Flash | 3 (exclues) | – | – | – | – | non évalué | – |
+| GPT-OSS 120B | 3 | 3 / 3 | 0 | 1,000 | 0,891 | 0,941 (σ 0,052, max 0,971) | 29,3 |
+| GPT-OSS 20B | 3 | 0 / 3 | 3 | – | – | 0,000 | – |
+| Qwen 3.8 27B | 3 | 3 / 3 | 0 | 0,904 | 0,935 | 0,917 (σ 0,010, max 0,923) | 19,7 |
 
-**Conclusion :** _à compléter après exécution : quel LLM obtient le meilleur F1, avec quelle régularité d'une exécution à l'autre, combien d'erreurs avant d'obtenir un modèle valide, et comment il se situe par rapport à l'Inductive Miner._
+Fitness, précision et nœuds sont des moyennes sur les modèles obtenus. Les trois exécutions de Gemini 2.5 Flash ont été refusées par l'API (HTTP 403 : l'offre gratuite n'est pas ouverte pour le projet Google utilisé). Ce sont des erreurs d'accès, exclues conformément au protocole : Gemini n'a donc pas pu être comparé, et Qwen 3.8 27B a été ajouté pour garder une famille autre que GPT-OSS.
+
+**Conclusion :**
+
+- **Meilleur LLM : GPT-OSS 120B**, avec un F1 moyen de 0,941. Ses trois réponses sont valides du premier coup, sans aucune erreur de format, de syntaxe ni d'activité, et rejouent toutes 100 % des traces (fitness 1,000).
+- **Régularité moyenne malgré la température 0.** Les exécutions 1 et 2 renvoient le même arbre, avec une précision de 0,943 et un F1 de 0,971, identiques à ceux de l'Inductive Miner. Cet arbre est structuré autrement (31 nœuds au lieu de 28) : il duplique les trois issues, selon que la consultation est suivie ou non d'examens. L'exécution 3 rend la réévaluation facultative après les examens, ce qui autorise des parcours jamais observés : précision 0,788, F1 0,881. L'écart-type du F1 est de 0,052.
+- **GPT-OSS 20B n'aboutit jamais** : 9 erreurs sur 9 tentatives, F1 de 0. À chaque fois, il épuise son budget de 5 000 tokens en raisonnement, sans rendre d'arbre. Le renvoi du message d'erreur ne change rien, puisque le blocage a lieu avant la réponse. À famille et entraînement égaux, la taille fait donc ici la différence entre un modèle utilisable et un modèle inutilisable.
+- **Qwen 3.8 27B est 2ᵉ (F1 0,917) et le plus régulier** : trois réponses valides du premier coup, un écart-type de 0,010, environ 85 tokens et 1 s par réponse. Son erreur va dans le sens inverse de celle de GPT-OSS 120B : il est trop strict. Ses arbres rendent obligatoires ensemble Biologie, Imagerie et Avis spécialiste dès qu'un examen est fait. La précision reste donc bonne (jusqu'à 0,984), mais seules 31 % des traces sont rejouées parfaitement (11 % à l'exécution 3, où les examens et la réévaluation deviennent obligatoires). À taille proche de GPT-OSS 20B, il aboutit à chaque fois : c'est la famille, et surtout l'absence de long raisonnement, qui fait la différence.
+- **Face à l'Inductive Miner**, le meilleur LLM fait au mieux jeu égal (F1 maximal de 0,971) et reste en dessous en moyenne (0,941 contre 0,971). Aucun LLM ne trouve de modèle plus précis à fitness égale. Sur ce journal propre et très régulier, l'Inductive Miner reste préférable : il est déterministe, instantané, gratuit et ne transmet aucune donnée à un service extérieur. L'intérêt d'un LLM serait plutôt d'ajouter des connaissances métier que le journal ne contient pas.
 
 Clés de lecture pour l'interprétation :
 
@@ -117,5 +127,7 @@ Clés de lecture pour l'interprétation :
 - Le LLM reçoit un résumé du journal (variantes et successions directes), pas le journal lui-même : la tâche teste sa capacité à abstraire un comportement en structure de processus. Sur un journal réel avec des centaines de variantes, il faudrait filtrer ou résumer davantage, et la longueur du prompt deviendrait une contrainte.
 - Les données sont synthétiques et le processus est très régulier (31 variantes) : l'Inductive Miner est presque optimal ici, donc la marge de progrès laissée aux LLM est faible. L'intérêt des LLM serait plus net sur des journaux bruités ou en combinant le journal avec des connaissances métier (protocoles, consignes de tri).
 - La précision par alignements (ETC) dépend de l'état du modèle après chaque préfixe observé ; elle pénalise surtout les parallélismes larges et c'est un choix de mesure parmi d'autres.
+- Avec l'offre gratuite de Groq (8 000 tokens par minute, `max_tokens` compris), la réponse des modèles servis par Groq est limitée à 5 000 tokens, et le script attend entre deux appels quand le quota est atteint. Ce plafond suffit largement à GPT-OSS 120B (environ 2 000 à 2 800 tokens par réponse) et à Qwen 3.8 27B (moins de 100). GPT-OSS 20B, lui, le dépasse à chaque fois à cause de son raisonnement, et un budget plus grand n'était pas accessible avec cette offre. Gemini, prévu au départ, n'a pas pu être évalué faute d'accès à l'API ; Qwen 3.8 27B l'a remplacé.
+- Les latences de GPT-OSS dans `resultats/resultats_llm.md` incluent les attentes dues au quota de Groq (mesure corrigée depuis) ; elles ne sont pas utilisées dans la comparaison.
 - Trois exécutions donnent une première idée de la variabilité mais restent peu pour conclure statistiquement ; le script permet d'en lancer davantage (`--executions 10`).
 - Retirer les 198 séjours sans horodatage pourrait biaiser le journal si les dates manquantes n'étaient pas aléatoires ; ici, les dates manquantes touchent toutes les activités dans des proportions proches de leur fréquence, et la répartition des CCMU des séjours retirés est proche de celle des séjours conservés (CCMU 4-5 : 15,6 % contre 11,8 %), donc le biais devrait rester limité.

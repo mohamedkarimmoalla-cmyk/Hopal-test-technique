@@ -39,6 +39,7 @@ def write_llm_report(summary, detail, path=None):
     cols = [c for c in detail.columns if c != "arbre"]
     lines += ["## Détail par exécution", "", _md_table(detail[cols]), "", "## Arbres produits", ""]
     for r in detail.itertuples(index=False):
-        lines += [f"- **{r.LLM}** (exécution {getattr(r, 'exécution')}) : `{r.arbre}`"]
+        tree = f"`{r.arbre}`" if isinstance(r.arbre, str) and r.arbre else "aucun arbre obtenu"
+        lines += [f"- **{r.LLM}** (exécution {getattr(r, 'exécution')}) : {tree}"]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path

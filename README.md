@@ -21,7 +21,7 @@ Copier `.env.exemple` en `.env` et renseigner les clés des fournisseurs utilis�
 | Variable | LLM concernés | Obtention |
 |---|---|---|
 | `GEMINI_API_KEY` | Gemini 2.5 Flash | Google AI Studio (offre gratuite) |
-| `GROQ_API_KEY` | GPT-OSS 120B, GPT-OSS 20B | console Groq (offre gratuite) |
+| `GROQ_API_KEY` | GPT-OSS 120B, GPT-OSS 20B, Qwen 3.8 27B | console Groq (offre gratuite) |
 | `MISTRAL_API_KEY` | Mistral Small | console Mistral (optionnel) |
 | `OPENAI_API_KEY` | GPT-4o mini | plateforme OpenAI (optionnel) |
 
@@ -43,7 +43,7 @@ python scripts/tache2_modele_reference.py     # tâche 2 : Inductive Miner, fitn
 python scripts/tache3_benchmark_llm.py        # tâche 3 : 3 exécutions par LLM + tableau comparatif
 ```
 
-Options du banc d'essai : `--llm "Gemini 2.5 Flash" "GPT-OSS 120B" "GPT-OSS 20B"`, `--executions 3`, `--tentatives 3`, `--temperature 0`, `--rapport-seul` (recalcule le tableau à partir des réponses déjà enregistrées). Un LLM dont la clé est absente est ignoré avec un message, sans arrêter le script.
+Options du banc d'essai : `--llm "Gemini 2.5 Flash" "GPT-OSS 120B" "GPT-OSS 20B" "Qwen 3.8 27B"`, `--executions 3`, `--tentatives 3`, `--temperature 0`, `--rapport-seul` (recalcule le tableau à partir des réponses déjà enregistrées). Un LLM dont la clé est absente est ignoré avec un message, sans arrêter le script.
 
 Interface :
 

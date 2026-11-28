@@ -1,0 +1,116 @@
+{
+  "llm": "GPT-OSS 20B",
+  "fournisseur": "groq",
+  "modele": "openai/gpt-oss-20b",
+  "famille": "OpenAI GPT-OSS (poids ouverts)",
+  "taille": "21 B paramètres (MoE, 3,6 B actifs)",
+  "execution": 3,
+  "date": "2026-11-28T11:35:25",
+  "parametres": {
+    "temperature": 0.0,
+    "tentatives_max": 3,
+    "variantes_max": null,
+    "dfg": true,
+    "few_shot": true
+  },
+  "prompt": [
+    {
+      "role": "system",
+      "content": "Tu es un expert en process mining et en modélisation de processus hospitaliers.\nTa tâche : construire un modèle de processus sous forme d'ARBRE DE PROCESSUS (process tree) qui décrit le plus fidèlement possible le comportement observé dans un journal d'événements.\n\nSyntaxe de l'arbre (notation pm4py) :\n- une activité s'écrit entre apostrophes simples, exactement comme dans la liste fournie : 'Nom activité'\n- tau désigne une étape silencieuse (permet de rendre une partie optionnelle)\n- ->( A, B, C )  : séquence, A puis B puis C\n- X( A, B )      : choix exclusif, soit A soit B\n- +( A, B )      : parallélisme, A et B dans un ordre quelconque (entrelacement)\n- *( A, B )      : boucle, A est exécuté, puis on peut faire B et refaire A, autant de fois que nécessaire ; exactement deux enfants\n- une partie optionnelle s'écrit X( A, tau )\n\nObjectifs, par ordre de priorité :\n1. Fitness : chaque trace du journal doit pouvoir être rejouée par le modèle.\n2. Précision : le modèle ne doit pas autoriser de comportements jamais observés (évite les parallélismes et les boucles injustifiés, n'ajoute pas de tau inutiles).\n3. Simplicité : le modèle le plus compact possible.\n\nRègles impératives :\n- utilise uniquement les activités de la liste, avec l'orthographe exacte (accents, majuscules, espaces) ;\n- chaque activité doit apparaître dans l'arbre, et une seule fois si possible ;\n- n'invente aucune activité, aucun opérateur et aucune syntaxe en dehors de ->, X, +, *, tau ;\n- n'utilise jamais de guillemets doubles autour des activités ;\n- réponds avec UN SEUL bloc de code délimité par ```tree et ```, contenant uniquement l'arbre, sans aucun commentaire à l'intérieur du bloc."
+    },
+    {
+      "role": "user",
+      "content": "Activités : 'Commande', 'Paiement carte', 'Paiement espèces', 'Emballage', 'Étiquetage', 'Expédition'\nVariantes observées (nombre de cas) :\n- Commande → Paiement carte → Emballage → Étiquetage → Expédition (40)\n- Commande → Paiement espèces → Étiquetage → Emballage → Expédition (25)\n- Commande → Paiement carte → Étiquetage → Emballage → Expédition (20)\n- Commande → Paiement espèces → Expédition (5)"
+    },
+    {
+      "role": "assistant",
+      "content": "```tree\n->( 'Commande', X( 'Paiement carte', 'Paiement espèces' ), X( tau, +( 'Emballage', 'Étiquetage' ) ), 'Expédition' )\n```"
+    },
+    {
+      "role": "user",
+      "content": "Voici un journal d'événements d'un service d'urgences hospitalières (1802 passages, 12 activités, 31 variantes).\n\nActivités (nombre d'occurrences) :\n- 'Enregistrement accueil' (1802)\n- 'Tri IAO' (1802)\n- 'Attente box' (1802)\n- 'Consultation médicale' (1684)\n- 'Réévaluation médicale' (1319)\n- 'Sortie domicile' (1093)\n- 'Biologie' (983)\n- 'Imagerie' (665)\n- 'Hospitalisation' (533)\n- 'Avis spécialiste' (298)\n- 'Départ sans avis' (118)\n- 'Transfert autre établissement' (58)\n\nVariantes observées (31 affichées, nombre de cas entre parenthèses) :\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Réévaluation médicale → Sortie domicile (323)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Sortie domicile (237)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Réévaluation médicale → Hospitalisation (150)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Réévaluation médicale → Sortie domicile (138)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Hospitalisation (119)\n- Enregistrement accueil → Tri IAO → Attente box → Départ sans avis (118)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Biologie → Réévaluation médicale → Sortie domicile (97)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Imagerie → Réévaluation médicale → Sortie domicile (97)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Avis spécialiste → Réévaluation médicale → Sortie domicile (69)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Réévaluation médicale → Hospitalisation (66)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Biologie → Réévaluation médicale → Hospitalisation (63)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Imagerie → Réévaluation médicale → Hospitalisation (49)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Avis spécialiste → Réévaluation médicale → Sortie domicile (45)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Avis spécialiste → Réévaluation médicale → Sortie domicile (35)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Avis spécialiste → Réévaluation médicale → Hospitalisation (29)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Imagerie → Avis spécialiste → Réévaluation médicale → Sortie domicile (28)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Biologie → Avis spécialiste → Réévaluation médicale → Sortie domicile (24)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Avis spécialiste → Réévaluation médicale → Hospitalisation (20)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Réévaluation médicale → Transfert autre établissement (19)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Avis spécialiste → Réévaluation médicale → Hospitalisation (16)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Biologie → Avis spécialiste → Réévaluation médicale → Hospitalisation (12)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Réévaluation médicale → Transfert autre établissement (9)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Transfert autre établissement (9)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Imagerie → Avis spécialiste → Réévaluation médicale → Hospitalisation (9)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Imagerie → Réévaluation médicale → Transfert autre établissement (7)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Avis spécialiste → Réévaluation médicale → Transfert autre établissement (5)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Biologie → Réévaluation médicale → Transfert autre établissement (3)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Avis spécialiste → Réévaluation médicale → Transfert autre établissement (2)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Biologie → Avis spécialiste → Réévaluation médicale → Transfert autre établissement (2)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Imagerie → Avis spécialiste → Réévaluation médicale → Transfert autre établissement (1)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Avis spécialiste → Réévaluation médicale → Transfert autre établissement (1)\n\nRelations de succession directe (nombre d'occurrences) :\n- Enregistrement accueil → Tri IAO (1802)\n- Tri IAO → Attente box (1802)\n- Attente box → Consultation médicale (1684)\n- Réévaluation médicale → Sortie domicile (856)\n- Consultation médicale → Biologie (782)\n- Biologie → Réévaluation médicale (655)\n- Consultation médicale → Imagerie (474)\n- Réévaluation médicale → Hospitalisation (414)\n- Imagerie → Réévaluation médicale (366)\n- Avis spécialiste → Réévaluation médicale (298)\n- Consultation médicale → Sortie domicile (237)\n- Imagerie → Biologie (201)\n- Biologie → Imagerie (191)\n- Biologie → Avis spécialiste (137)\n- Consultation médicale → Hospitalisation (119)\n- Attente box → Départ sans avis (118)\n- Imagerie → Avis spécialiste (98)\n- Consultation médicale → Avis spécialiste (63)\n- Réévaluation médicale → Transfert autre établissement (49)\n- Consultation médicale → Transfert autre établissement (9)\n\nConstruis l'arbre de processus qui représente ce comportement. Réponds uniquement avec le bloc ```tree ... ```."
+    }
+  ],
+  "tentatives": [
+    {
+      "tentative": 1,
+      "reponse": "",
+      "arbre_extrait": null,
+      "erreurs": [
+        {
+          "type": "format",
+          "message": "aucun bloc ```tree ... ``` ni arbre reconnaissable dans la réponse"
+        }
+      ],
+      "avertissements": [],
+      "tokens_entree": 2054,
+      "tokens_sortie": 5000,
+      "latence_s": 52.73
+    },
+    {
+      "tentative": 2,
+      "reponse": "",
+      "arbre_extrait": null,
+      "erreurs": [
+        {
+          "type": "format",
+          "message": "aucun bloc ```tree ... ``` ni arbre reconnaissable dans la réponse"
+        }
+      ],
+      "avertissements": [],
+      "tokens_entree": 2054,
+      "tokens_sortie": 5000,
+      "latence_s": 52.71
+    },
+    {
+      "tentative": 3,
+      "reponse": "",
+      "arbre_extrait": null,
+      "erreurs": [
+        {
+          "type": "format",
+          "message": "aucun bloc ```tree ... ``` ni arbre reconnaissable dans la réponse"
+        }
+      ],
+      "avertissements": [],
+      "tokens_entree": 2054,
+      "tokens_sortie": 5000,
+      "latence_s": 52.7
+    }
+  ],
+  "statut": "échec",
+  "arbre": null,
+  "metriques": null,
+  "conversation": [
+    {
+      "role": "system",
+      "content": "Tu es un expert en process mining et en modélisation de processus hospitaliers.\nTa tâche : construire un modèle de processus sous forme d'ARBRE DE PROCESSUS (process tree) qui décrit le plus fidèlement possible le comportement observé dans un journal d'événements.\n\nSyntaxe de l'arbre (notation pm4py) :\n- une activité s'écrit entre apostrophes simples, exactement comme dans la liste fournie : 'Nom activité'\n- tau désigne une étape silencieuse (permet de rendre une partie optionnelle)\n- ->( A, B, C )  : séquence, A puis B puis C\n- X( A, B )      : choix exclusif, soit A soit B\n- +( A, B )      : parallélisme, A et B dans un ordre quelconque (entrelacement)\n- *( A, B )      : boucle, A est exécuté, puis on peut faire B et refaire A, autant de fois que nécessaire ; exactement deux enfants\n- une partie optionnelle s'écrit X( A, tau )\n\nObjectifs, par ordre de priorité :\n1. Fitness : chaque trace du journal doit pouvoir être rejouée par le modèle.\n2. Précision : le modèle ne doit pas autoriser de comportements jamais observés (évite les parallélismes et les boucles injustifiés, n'ajoute pas de tau inutiles).\n3. Simplicité : le modèle le plus compact possible.\n\nRègles impératives :\n- utilise uniquement les activités de la liste, avec l'orthographe exacte (accents, majuscules, espaces) ;\n- chaque activité doit apparaître dans l'arbre, et une seule fois si possible ;\n- n'invente aucune activité, aucun opérateur et aucune syntaxe en dehors de ->, X, +, *, tau ;\n- n'utilise jamais de guillemets doubles autour des activités ;\n- réponds avec UN SEUL bloc de code délimité par ```tree et ```, contenant uniquement l'arbre, sans aucun commentaire à l'intérieur du bloc."
+    },
+    {
+      "role": "user",
+      "content": "Activités : 'Commande', 'Paiement carte', 'Paiement espèces', 'Emballage', 'Étiquetage', 'Expédition'\nVariantes observées (nombre de cas) :\n- Commande → Paiement carte → Emballage → Étiquetage → Expédition (40)\n- Commande → Paiement espèces → Étiquetage → Emballage → Expédition (25)\n- Commande → Paiement carte → Étiquetage → Emballage → Expédition (20)\n- Commande → Paiement espèces → Expédition (5)"
+    },
+    {
+      "role": "assistant",
+      "content": "```tree\n->( 'Commande', X( 'Paiement carte', 'Paiement espèces' ), X( tau, +( 'Emballage', 'Étiquetage' ) ), 'Expédition' )\n```"
+    },
+    {
+      "role": "user",
+      "content": "Voici un journal d'événements d'un service d'urgences hospitalières (1802 passages, 12 activités, 31 variantes).\n\nActivités (nombre d'occurrences) :\n- 'Enregistrement accueil' (1802)\n- 'Tri IAO' (1802)\n- 'Attente box' (1802)\n- 'Consultation médicale' (1684)\n- 'Réévaluation médicale' (1319)\n- 'Sortie domicile' (1093)\n- 'Biologie' (983)\n- 'Imagerie' (665)\n- 'Hospitalisation' (533)\n- 'Avis spécialiste' (298)\n- 'Départ sans avis' (118)\n- 'Transfert autre établissement' (58)\n\nVariantes observées (31 affichées, nombre de cas entre parenthèses) :\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Réévaluation médicale → Sortie domicile (323)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Sortie domicile (237)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Réévaluation médicale → Hospitalisation (150)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Réévaluation médicale → Sortie domicile (138)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Hospitalisation (119)\n- Enregistrement accueil → Tri IAO → Attente box → Départ sans avis (118)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Biologie → Réévaluation médicale → Sortie domicile (97)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Imagerie → Réévaluation médicale → Sortie domicile (97)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Avis spécialiste → Réévaluation médicale → Sortie domicile (69)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Réévaluation médicale → Hospitalisation (66)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Biologie → Réévaluation médicale → Hospitalisation (63)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Imagerie → Réévaluation médicale → Hospitalisation (49)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Avis spécialiste → Réévaluation médicale → Sortie domicile (45)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Avis spécialiste → Réévaluation médicale → Sortie domicile (35)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Avis spécialiste → Réévaluation médicale → Hospitalisation (29)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Imagerie → Avis spécialiste → Réévaluation médicale → Sortie domicile (28)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Biologie → Avis spécialiste → Réévaluation médicale → Sortie domicile (24)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Avis spécialiste → Réévaluation médicale → Hospitalisation (20)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Réévaluation médicale → Transfert autre établissement (19)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Avis spécialiste → Réévaluation médicale → Hospitalisation (16)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Biologie → Avis spécialiste → Réévaluation médicale → Hospitalisation (12)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Réévaluation médicale → Transfert autre établissement (9)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Transfert autre établissement (9)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Imagerie → Avis spécialiste → Réévaluation médicale → Hospitalisation (9)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Imagerie → Réévaluation médicale → Transfert autre établissement (7)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Avis spécialiste → Réévaluation médicale → Transfert autre établissement (5)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Biologie → Réévaluation médicale → Transfert autre établissement (3)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Avis spécialiste → Réévaluation médicale → Transfert autre établissement (2)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Biologie → Avis spécialiste → Réévaluation médicale → Transfert autre établissement (2)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Imagerie → Avis spécialiste → Réévaluation médicale → Transfert autre établissement (1)\n- Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Avis spécialiste → Réévaluation médicale → Transfert autre établissement (1)\n\nRelations de succession directe (nombre d'occurrences) :\n- Enregistrement accueil → Tri IAO (1802)\n- Tri IAO → Attente box (1802)\n- Attente box → Consultation médicale (1684)\n- Réévaluation médicale → Sortie domicile (856)\n- Consultation médicale → Biologie (782)\n- Biologie → Réévaluation médicale (655)\n- Consultation médicale → Imagerie (474)\n- Réévaluation médicale → Hospitalisation (414)\n- Imagerie → Réévaluation médicale (366)\n- Avis spécialiste → Réévaluation médicale (298)\n- Consultation médicale → Sortie domicile (237)\n- Imagerie → Biologie (201)\n- Biologie → Imagerie (191)\n- Biologie → Avis spécialiste (137)\n- Consultation médicale → Hospitalisation (119)\n- Attente box → Départ sans avis (118)\n- Imagerie → Avis spécialiste (98)\n- Consultation médicale → Avis spécialiste (63)\n- Réévaluation médicale → Transfert autre établissement (49)\n- Consultation médicale → Transfert autre établissement (9)\n\nConstruis l'arbre de processus qui représente ce comportement. Réponds uniquement avec le bloc ```tree ... ```."
+    }
+  ],
+  "erreurs_par_type": {
+    "format": 3
+  },
+  "nb_erreurs_total": 3,
+  "nb_tentatives": 3,
+  "valide_premier_coup": false,
+  "erreurs_finales": [
+    {
+      "type": "format",
+      "message": "aucun bloc ```tree ... ``` ni arbre reconnaissable dans la réponse"
+    }
+  ],
+  "latence_totale_s": 158.14,
+  "tokens_total": 21162
+}

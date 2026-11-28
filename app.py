@@ -57,7 +57,6 @@ def metric_cards(m, ref=None):
 
 
 st.title("HOPAL – Construction de modèles de processus par LLM")
-st.caption("Service d'urgences (données synthétiques) · comparaison des LLM avec un modèle de référence pm4py")
 
 with st.sidebar:
     st.header("1. Journal")

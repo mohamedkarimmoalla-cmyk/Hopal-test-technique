@@ -56,10 +56,11 @@ def generate_model(spec, log_df, api_key="", max_attempts=3, temperature=0.0,
             tree = cand
         if not errors:
             break
-        messages = messages + [
-            {"role": "assistant", "content": content},
-            {"role": "user", "content": feedback_message(errors)},
-        ]
+        if content.strip():
+            messages = messages + [
+                {"role": "assistant", "content": content},
+                {"role": "user", "content": feedback_message(errors)},
+            ]
     result["conversation"] = messages
     att = result["tentatives"]
     counts = {}

@@ -16,7 +16,7 @@
     "activites_manquantes": [],
     "activites_inventees": [],
     "activites_dupliquees": [],
-    "temps_evaluation_s": 0.34
+    "temps_evaluation_s": 1.61
   },
   "comparaison_seuils_de_bruit": {
     "IMf (seuil de bruit 0.1)": {
@@ -35,7 +35,7 @@
       "activites_manquantes": [],
       "activites_inventees": [],
       "activites_dupliquees": [],
-      "temps_evaluation_s": 0.4
+      "temps_evaluation_s": 1.64
     },
     "IMf (seuil de bruit 0.2)": {
       "arbre": "->( 'Enregistrement accueil', 'Tri IAO', 'Attente box', X( 'Départ sans avis', ->( 'Consultation médicale', X( tau, ->( +( X( tau, 'Biologie' ), X( tau, 'Imagerie' ) ), X( tau, 'Avis spécialiste' ), 'Réévaluation médicale' ) ), X( 'Hospitalisation', 'Transfert autre établissement', 'Sortie domicile' ) ) ) )",
@@ -53,7 +53,7 @@
       "activites_manquantes": [],
       "activites_inventees": [],
       "activites_dupliquees": [],
-      "temps_evaluation_s": 0.41
+      "temps_evaluation_s": 1.66
     }
   }
 }
